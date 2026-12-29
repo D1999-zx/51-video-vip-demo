@@ -44,9 +44,13 @@ h1,h2{display:flex;align-items:center;gap:6px;font-size:18px;line-height:1.42}
 .tabs [aria-pressed=true]:after{content:"";position:absolute;height:3.5px;bottom:1px;border-radius:6px;width:22px;left:50%;transform:translateX(-50%);background:#09c7ad}
 .tabs .layout{width:25px;color:#161b21}
 .dock{background:white;border-top:1px solid #edf0f1;padding:5px 0}
-.dock button{flex:1;flex-direction:column;gap:2px;font-size:11px;color:#747c82;height:45px}
-.dock .active{color:var(--accent);font-weight:bold}
-.dock .active svg{fill:#0adbb629}
+.dock button{flex:1;flex-direction:column;gap:4px;color:#707e80;height:45px;line-height:16px;white-space:nowrap}
+.dock .active{color:#00b9b5}
+.discussion{width:100%;display:flex;align-items:flex-start;justify-content:flex-start;gap:12px;text-align:left;border-bottom:1px solid var(--line);padding:15px 0}
+.discussion:first-child{padding-top:0}
+.discussion img{width:32%;aspect-ratio:1.5;border-radius:9px}
+.discussion b{display:block;margin:0 0 4px -6px}
+.discussion span span{display:block;font-size:14px;color:#515a61;line-height:1.6;overflow-wrap:anywhere}
 .sub{border-bottom:1px solid var(--line)}
 .sub .wrap{height:48px;justify-content:space-between;display:grid;grid-template-columns:1fr auto 1fr}
 .sub h1{font-size:17px;gap:6px}
@@ -205,7 +209,7 @@ body{position:relative;background:#fff}
 .dots{bottom:3.2%}
 .quick button,.layout,.sort button,.batch,.vip-link,.author button{position:relative}
 .quick button:after,.sort button:after,.author button:after,.batch:after{content:'';position:absolute;inset:-6px -2px}
-.dock .active .icon{stroke-width:2.15}
+.dock .active .icon{stroke-width:2.05}
 .tabs{padding-top:3px;padding-right:7px;margin-right:-7px}
 .tabs .layout:after{content:'';position:absolute;inset:0 -7px}
 .cardtxt b{line-height:1.48}
@@ -466,10 +470,31 @@ const bar=(title,extra='')=>`<header class="sub"><div class="wrap"><button class
 function header(){
   if(page==='home')return `<header class="main-head"><div class="wrap">${logo}${cta()}${tools()}</div></header>`;
   if(page==='vip')return bar(vipIcon+'会员精选',`<button class="searchIcon" data-act="search" aria-label="搜索会员精选">${I('Search',22)}</button>`);
+  if(Object.hasOwn(channels,page))return bar(channels[page].title);
   return bar(page==='recent'?'往期浏览':'我的收藏');
 }
+const channels={
+  community:{title:'社区',section:'热门讨论',ids:['moon','concert','boat','lantern','port','coast']},
+  ai:{title:'AI科技',section:'AI 短剧',ids:['boat','lantern','coast','record']},
+  video:{title:'视频',section:'热门视频',ids:[...posts].sort((a,b)=>b.heat-a.heat).map(p=>p.id)},
+  acg:{title:'ACG',section:'动漫剧场',ids:['fan','moon','rain','mask','port','radio']}
+};
+const dockItems=[
+  ['home','首页','<path d="M2 11.6 10.5 3a2.1 2.1 0 0 1 3 0L22 11.6M4.4 9.2v10.1a2 2 0 0 0 2 2h11.2a2 2 0 0 0 2-2V9.2M10 16.8h4"/>'],
+  ['community','社区','<path d="M12 2.7h6.9a2.4 2.4 0 0 1 2.4 2.4V12A9.3 9.3 0 1 1 12 2.7Z"/><path d="M8.3 10h7.4M8.3 14.4h3.1"/>'],
+  ['ai','AI科技','<rect x="4.4" y="6.7" width="15.2" height="13.2" rx="2"/><path d="M12 6.5v-3M1.6 11.5v4M22.4 11.5v4"/><g fill="currentColor" stroke="none"><circle cx="12" cy="3" r="1.6"/><circle cx="9.1" cy="13.3" r="1.5"/><circle cx="14.9" cy="13.3" r="1.5"/></g>'],
+  ['video','视频','<rect x="3.5" y="3.2" width="17" height="17.6" rx="1.7"/><path d="M10.3 9.7 14 12l-3.7 2.3Z" fill="currentColor"/>'],
+  ['acg','ACG','<path d="M4.1 10.5a3.4 3.4 0 1 1 4-5.4 9.4 9.4 0 0 1 7.8 0 3.4 3.4 0 1 1 4 5.4 8.35 8.35 0 1 1-15.8 0Z"/><path d="M9.3 14.6q2.7 2.8 5.4 0"/>'],
+  ['account','我的','<circle cx="12" cy="12" r="9.5"/><path d="M9.1 15.1q2.9 2.5 5.8 0"/>']
+];
 function nav(){
-  return `<nav aria-label="主导航" class="dock">${[['home','House','首页'],['vip','Crown','会员精选'],['stars','Star','收藏'],['account','UserRound','我的']].map(([k,icon,text])=>`<button ${k==='account'?'data-act="account"':`data-go="${k==='vip'?'vip/welcome':k}"`} class="${k===page?'active':''}">${I(icon,22)}${text}</button>`).join('')}</nav>`
+  const active=Object.hasOwn(channels,page)?page:['stars','recent'].includes(page)?'account':'home';
+  return `<nav aria-label="主导航" class="dock">${dockItems.map(([key,label,shape])=>`<button ${key==='account'?'data-act="account"':`data-go="${key}"`} ${active===key?'class="active" aria-current="page"':''}><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg><span>${label}</span></button>`).join('')}</nav>`
+}
+function channel(){
+  const {ids,section}=channels[page];
+  const row=p=>`<button class="discussion" data-detail="${p.id}">${image(p.id)}<span><b>《${p.name}》</b><span>${escapeText(saved.comments[p.id]?.[0]||p.comments[0])}</span></span></button>`;
+  return header()+`<main class="wrap list">${heading(section)}<section class="${page==='community'?'discussions':'grid'}">${ids.map(id=>byId[id]).map(page==='community'?row:card).join('')}</section></main>`+nav();
 }
 function tabs(){
   const labels=page==='vip'?groups:['首页','今日推荐','短剧精选','精彩现场','悬疑剧场'];
@@ -517,7 +542,7 @@ function list(){
   return header()+`<main class="wrap list">${page==='home'||(page==='vip'&&(state.showSearch||searching))?box():''}${isFeed?tabs():''}
     ${searching?`<button class="query" data-act="clear">${escapeText(state.query)}${I('X',16)}</button>`:''}
     ${showcase?hero(rows):''}${heading(title)}
-    ${rows.length?`<section class="grid ${state.wide?'wide':''}">${rest.map(card).join('')}</section><p class="end">已经到底了</p>`:`<div class="empty">${I('SearchX',39)}${empty}<button data-act="${searching?'clear':'browse'}">${searching?'清空搜索':'去看会员精选'}</button></div>`}
+    ${rows.length?`<section class="grid ${state.wide?'wide':''}">${rest.map(card).join('')}</section><p class="end">已经到底了</p>`:`<div class="empty">${I('SearchX',39)}${empty}<button ${searching?'data-act="clear"':'data-go="home"'}>${searching?'清空搜索':'返回首页'}</button></div>`}
     </main>`+nav();
 }
 
@@ -571,7 +596,7 @@ function detail(p){
 }
 function account(){
   sheet('我的',`<div class="account">
-    ${cta()}<button data-go="recent">${I('History')}浏览记录</button>
+    <button data-go="recent">${I('History')}浏览记录</button>
     <button data-go="stars">${I('Star')}我的收藏</button>
     <button data-act="sign">${I('CalendarDays')}${signText()}</button>
   </div>`)
@@ -586,16 +611,16 @@ function render(){
   toast.classList.remove('show');
   const [,route,id]=location.hash.split('/');
   state=history.state||{};
-  page=['vip','stars','recent'].includes(route)?route:route==='detail'&&Object.hasOwn(byId,id)?'detail':'home';
+  page=['vip','stars','recent'].includes(route)||Object.hasOwn(channels,route)?route:route==='detail'&&Object.hasOwn(byId,id)?'detail':'home';
   clip=page==='detail'?byId[id]:null;
   slide=state.slide||0;
-  document.title=(clip?clip.name:({home:'首页',vip:'会员精选',stars:'我的收藏',recent:'往期浏览'})[page])+' · 51视频';
+  document.title=(clip?clip.name:channels[page]?.title||({home:'首页',vip:'会员精选',stars:'我的收藏',recent:'往期浏览'})[page])+' · 51视频';
   if(clip){
     saved.recent=[clip.id,...saved.recent.filter(x=>x!==clip.id)];
     save()
   }
   document.body.dataset.page=page;
-  app.innerHTML=clip?detail(clip):list();
+  app.innerHTML=clip?detail(clip):Object.hasOwn(channels,page)?channel():list();
   pane().scrollTop=state.y||0;
   if(page==='vip'&&id==='welcome')welcome();
 }
@@ -622,7 +647,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.go){
-    if(page===d.go||(d.go==='vip/welcome'&&page==='vip')){
+    if(page===d.go){
       if(layer.open)hideLayer();
       pane().scrollTop=0;return
     }
@@ -636,7 +661,6 @@ document.addEventListener('click',async e=>{
     case 'back':return back();
     case 'close':return hideLayer();
     case 'join':return join();
-    case 'browse':return go('vip/welcome');
     case 'layout':return update({wide:!state.wide});
     case 'batch':{
       const n=contents().length;
