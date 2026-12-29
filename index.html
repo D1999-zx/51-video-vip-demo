@@ -99,7 +99,7 @@ h1,h2{display:flex;align-items:center;gap:6px;font-size:18px;line-height:1.42}
 .empty button{color:var(--deep);font-weight:600}
 .columns{padding-bottom:38px}
 .story{min-width:0}
-.player{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center top,#174e46 0%,#0e2727 47%,#0a161a 88%);position:relative;isolation:isolate;overflow:hidden;color:#fff;margin:0 calc(-1 * var(--pad));gap:10px}
+.player{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center top,#174e46 0%,#0e2727 47%,#0a161a 88%);position:relative;isolation:isolate;overflow:hidden;color:#fff;margin-top:18px;border-radius:10px;gap:10px}
 .player:before,.player:after{content:'';position:absolute;width:135%;height:92%;border:1px solid #5fe3bc1c;border-radius:50%;left:-19%;top:-64%;transform:rotate(-19deg);z-index:-1;background:linear-gradient(144deg,#44ffc709,transparent)}
 .player:after{top:61%;left:-5%;transform:rotate(-15deg);background:linear-gradient(0deg,#64ffd20a,transparent)}
 .crystal{width:90px;filter:drop-shadow(0 4px 14px #27ffc351)}
@@ -230,7 +230,8 @@ dialog[open]{animation:arrive .19s ease-out}
  .quick .desktop-account{background:none;padding:0 0 0 6px;color:#3b4b53;font-weight:500}
  .quick .desktop-account:hover{color:var(--deep)}
  .columns{max-width:730px;margin-top:23px}
- .player{margin:0;border-radius:13px;gap:17px}
+ article{padding-top:0}
+ .player{margin-top:22px;border-radius:13px;gap:17px}
  .player .primary{height:44px;width:164px;font-size:16px}
  .actions{justify-content:flex-start;gap:48px}
  .actions button{font-size:15px}
@@ -537,10 +538,6 @@ function detail(p){
   const list=posts.filter(o=>o.id!==p.id).sort((a,b)=>Number(b.category===p.category)-Number(a.category===p.category)).slice(0,6);
   return bar('视频详情',`<button data-act="share" aria-label="分享视频">${I('Share2',21)}</button>`)+
     `<main class="wrap columns"><div class="story">
-      <section class="player" aria-label="视频播放器">
-        ${crystal}<strong>开通会员体验更多内容</strong>
-        <button data-act="join" class="primary">立即开通</button>
-      </section>
       <article>
         <h2>${vipBadge}${p.title.replace(/，(.+)$/,'，<span class="clause">$1</span>')}</h2>
         <div class="meta">${I('CirclePlay',16)}${p.heat}万次播放<i></i>${p.duration}<i></i>${p.tag}</div>
@@ -549,6 +546,10 @@ function detail(p){
         <h3>${p.hot}</h3><p>${p.news}</p></div>
         <div class="tags"><span># ${p.name}</span><span># ${p.category}</span><span># 会员精选</span></div>
       </article>
+      <section class="player" aria-label="视频播放器">
+        ${crystal}<strong>开通会员体验更多内容</strong>
+        <button data-act="join" class="primary">立即开通</button>
+      </section>
       ${comments(p)}
     </div><aside><h2>相关推荐</h2><div class="grid">${list.map(card).join('')}</div></aside></main>`
 }
@@ -565,6 +566,8 @@ function share(){
 }
 function render(){
   if(layer.open)hideLayer();
+  clearTimeout(timer);
+  toast.classList.remove('show');
   const [,route,id]=location.hash.split('/');
   state=history.state||{};
   page=['vip','stars','recent'].includes(route)?route:route==='detail'&&Object.hasOwn(byId,id)?'detail':'home';
